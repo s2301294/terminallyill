@@ -30,8 +30,12 @@ lib/
 ├─ screens/
 │ ├─ home_screen.dart # List of saved connections
 │ ├─ connection_screen.dart # Terminal + live SSH session
+│ ├── home_screen.dart
+│ └── ssh_terminal_screen.dart
+├─ services/
+│ └─ ssh_service.dart
 └─ widgets/
-└─ connection_tile.dart # UI component for each connection
+  └─ connection_tile.dart # UI component for each connection
 ```
 
 
@@ -39,22 +43,22 @@ lib/
 
 ## Roadmap
 
-### 1. Setup Flutter Environment
+### 1. Setup Flutter Environment [Abandoned. We're only going for Android for now.]
 - [x] Setup Nix shell for Flutter (already done)
 - [x] Verify Flutter runs on Linux/Windows
-- [ ] Ensure Flutter Web works for UI-only mock
+- [x] Ensure Flutter Web works for UI-only mock
 
 ### 2. Core SSH Functionality
-- [ ] Install `dartssh2` package for SSH connections
-- [ ] Implement basic SSH connection with username/password
+- [x] Install `dartssh2` package for SSH connections
+- [x] Implement basic SSH connection with username/password
 - [ ] Implement private key authentication
-- [ ] Test executing commands and receiving output
+- [x] Test executing commands and receiving output
 
 ### 3. Terminal Emulator
-- [ ] Install `xterm` package
-- [ ] Connect SSH output to `Terminal` widget
-- [ ] Forward input from terminal widget to SSH session
-- [ ] Test interactive commands (e.g., `ls`, `top`)
+- [x] Install `xterm` package
+- [x] Connect SSH output to `Terminal` widget
+- [x] Forward input from terminal widget to SSH session
+- [x] Test interactive commands (e.g., `ls`, `top`)
 
 ### 4. Connection Management
 - [ ] Define `Connection` model (`alias`, `host`, `port`, `username`, `password/key path`)
@@ -79,7 +83,7 @@ lib/
 - [ ] Theming / Dark mode
 - [ ] Multi-tab support for simultaneous connections
 
-### 7. Cross-Platform Builds
+### 7. Cross-Platform Builds [Not within scope for now.]
 - [ ] Linux: Test full SSH + terminal
 - [ ] Windows: Test full SSH + terminal
 - [ ] Steam Deck: Test Linux build on handheld
