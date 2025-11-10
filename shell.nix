@@ -17,7 +17,7 @@ let
   };
 
   phoneIp = "192.168.1.142";
-  phonePort = "37077";
+  phonePort = "36661";
 in
 
 pkgs.mkShell {
@@ -63,8 +63,9 @@ pkgs.mkShell {
     alias flutter-web-qr='qrencode -t ansiutf8 "http://$(hostname -I | awk "{print \$1}"):8080"'
     alias flutter-linux="flutter run -d linux"
     alias flutter-windows="flutter run -d windows"
-    alias flutter-android="flutter run -d android"
-    alias flutter-android-install="flutter build apk --debug && adb -s ${phoneIp}:${phonePort} install -r build/app/outputs/flutter-apk/app-debug.apk"
+    alias flutter-android="flutter run -d Pixel"
+    alias flutter-android-install="flutter build apk && adb install build/app/outputs/flutter-apk/app-release.apk"
+    alias flutter-android-debug-install="flutter build apk --debug && adb install -r build/app/outputs/flutter-apk/app-debug.apk"
 
     echo "
     ---------------------------------------------------
