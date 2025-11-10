@@ -1,16 +1,115 @@
-# terminallyill
+# Termius Clone - Flutter SSH Client
 
-A new Flutter project.
+A cross-platform SSH client built with Flutter, designed to run on Linux, Windows, Steam Deck, and optionally mobile. The app allows saving connections, managing keys, and running interactive terminal sessions.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## Project Overview
 
-A few resources to get you started if this is your first Flutter project:
+This project replicates the core functionality of Termius:
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- Save multiple SSH connections (hostname, port, username, password/key)
+- Support private key authentication
+- Interactive terminal sessions
+- Connection history
+- Cross-platform desktop UI (Flutter Linux & Windows)
+- Optional mobile UI (Flutter iOS & Android)
+- Optional QR code sharing for connection info
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+---
+
+## Project Structure
+
+```
+lib/
+├─ main.dart
+├─ models/
+│ └─ connection.dart # Connection data structure
+├─ providers/
+│ └─ connections_provider.dart # Manage connection list and state
+├─ screens/
+│ ├─ home_screen.dart # List of saved connections
+│ ├─ connection_screen.dart # Terminal + live SSH session
+└─ widgets/
+└─ connection_tile.dart # UI component for each connection
+```
+
+
+---
+
+## Roadmap
+
+### 1. Setup Flutter Environment
+- [x] Setup Nix shell for Flutter (already done)
+- [x] Verify Flutter runs on Linux/Windows
+- [ ] Ensure Flutter Web works for UI-only mock
+
+### 2. Core SSH Functionality
+- [ ] Install `dartssh2` package for SSH connections
+- [ ] Implement basic SSH connection with username/password
+- [ ] Implement private key authentication
+- [ ] Test executing commands and receiving output
+
+### 3. Terminal Emulator
+- [ ] Install `xterm` package
+- [ ] Connect SSH output to `Terminal` widget
+- [ ] Forward input from terminal widget to SSH session
+- [ ] Test interactive commands (e.g., `ls`, `top`)
+
+### 4. Connection Management
+- [ ] Define `Connection` model (`alias`, `host`, `port`, `username`, `password/key path`)
+- [ ] Implement provider/state management with `riverpod` or `provider`
+- [ ] Implement CRUD for connections (add/edit/delete)
+- [ ] Save connections to local storage (`JSON` file via `path_provider`)
+
+### 5. UI Components
+- [ ] Home Screen
+  - List all saved connections
+  - Add / edit / delete buttons
+- [ ] Connection Tile
+  - Show alias, host, status (connected/disconnected)
+- [ ] Connection Screen
+  - Full terminal view
+  - Command execution output
+  - Disconnect button
+
+### 6. Advanced Features
+- [ ] Connection history
+- [ ] Optional QR code sharing for connection info (`qr_flutter`)
+- [ ] Theming / Dark mode
+- [ ] Multi-tab support for simultaneous connections
+
+### 7. Cross-Platform Builds
+- [ ] Linux: Test full SSH + terminal
+- [ ] Windows: Test full SSH + terminal
+- [ ] Steam Deck: Test Linux build on handheld
+- [ ] Optional: Android/iOS UI mock
+
+### 8. Documentation & Deployment
+- [ ] Update README with usage instructions
+- [ ] Package for Linux / Windows / Steam Deck
+- [ ] Version control with GitHub
+
+---
+
+## Flutter Packages Required
+
+| Package       | Purpose |
+|---------------|---------|
+| `dartssh2`    | SSH client library (TCP + auth) |
+| `xterm`       | Terminal emulator widget |
+| `provider`/`riverpod` | State management for connections |
+| `file_picker` | Pick private key files |
+| `path_provider` | Save/load connection JSON locally |
+| `qr_flutter`  | Optional QR code for connection info |
+
+---
+
+## Notes
+
+- Web builds cannot run real SSH due to browser TCP restrictions. Use Web for UI mock only.
+- Nix shell ensures reproducible builds on Linux/Steam Deck.
+- Windows builds require standard Flutter setup on Windows.
+- QR code sharing allows LAN installations or connection info transfer.
+
+---
