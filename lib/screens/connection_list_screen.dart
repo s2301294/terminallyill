@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../models/connection.dart';
 import '../providers/connections_provider.dart';
 import '../widgets/connection_tile.dart';
+import '../models/connection.dart';
 import 'connection_screen.dart';
+import 'ssh_terminal_screen.dart';
 import 'package:uuid/uuid.dart';
 
 class ConnectionListScreen extends StatelessWidget {
@@ -21,9 +22,7 @@ class ConnectionListScreen extends StatelessWidget {
             connection: conn,
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => ConnectionScreen(connection: conn),
-              ),
+              MaterialPageRoute(builder: (_) => SSHTerminalScreen(connection: conn)),
             ),
             onDelete: () => context.read<ConnectionsProvider>().removeConnection(conn.id),
           );
@@ -33,9 +32,7 @@ class ConnectionListScreen extends StatelessWidget {
         child: Icon(Icons.add),
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => ConnectionScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => ConnectionScreen()),
         ),
       ),
     );

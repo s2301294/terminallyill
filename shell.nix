@@ -4,10 +4,10 @@ let
   androidPkgs = pkgs.androidenv.composeAndroidPackages {
     cmdLineToolsVersion = "19.0";
     platformToolsVersion = "36.0.0";
-    platformVersions = [ "36" ];
-    buildToolsVersions = [ "36.0.0" ];
+    platformVersions = [ "33" "36" ];
+    buildToolsVersions = [ "36.0.0" "35.0.0" ];
     includeNDK = true;
-    ndkVersion = "27.1.12297006";
+    ndkVersions = [ "27.1.12297006" "27.0.12077973" ];
     includeEmulator = false;
     includeSystemImages = false;
     includeSources = true;
@@ -17,7 +17,7 @@ let
   };
 
   phoneIp = "192.168.1.142";
-  phonePort = "33823";
+  phonePort = "37077";
 in
 
 pkgs.mkShell {
@@ -47,7 +47,7 @@ pkgs.mkShell {
 
   ANDROID_HOME = "${androidPkgs.androidsdk}/libexec/android-sdk";
   ANDROID_SDK_ROOT = "${androidPkgs.androidsdk}/libexec/android-sdk";
-  ANDROID_NDK_HOME = "${androidPkgs.ndk-bundle}/libexec/android-sdk/ndk/27.1.12297006";
+  ANDROID_NDK_HOME = "${androidPkgs.ndk-bundle}/libexec/android-sdk/ndk/27.0.12077973";
   JAVA_HOME = pkgs.openjdk17;
 
   shellHook = ''

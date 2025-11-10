@@ -7,10 +7,10 @@ import 'package:uuid/uuid.dart';
 class ConnectionScreen extends StatefulWidget {
   final Connection? connection;
 
-  const ConnectionScreen({this.connection, super.key});
+  ConnectionScreen({this.connection});
 
   @override
-  State<ConnectionScreen> createState() => _ConnectionScreenState();
+  _ConnectionScreenState createState() => _ConnectionScreenState();
 }
 
 class _ConnectionScreenState extends State<ConnectionScreen> {
@@ -35,7 +35,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
       final provider = context.read<ConnectionsProvider>();
-      final newConn = Connection(
+      final conn = Connection(
         id: widget.connection?.id ?? Uuid().v4(),
         alias: alias,
         host: host,
@@ -45,11 +45,10 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
       );
 
       if (widget.connection == null) {
-        provider.addConnection(newConn);
+        provider.addConnection(conn);
       } else {
-        provider.updateConnection(newConn);
+        provider.updateConnection(conn);
       }
-
       Navigator.pop(context);
     }
   }
@@ -59,44 +58,44 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.connection == null ? 'Add Connection' : 'Edit Connection')),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Form(
           key: _formKey,
           child: ListView(
             children: [
               TextFormField(
                 initialValue: alias,
-                decoration: const InputDecoration(labelText: 'Alias'),
+                decoration: InputDecoration(labelText: 'Alias'),
                 validator: (v) => v!.isEmpty ? 'Required' : null,
                 onSaved: (v) => alias = v!,
               ),
               TextFormField(
                 initialValue: host,
-                decoration: const InputDecoration(labelText: 'Host'),
+                decoration: InputDecoration(labelText: 'Host'),
                 validator: (v) => v!.isEmpty ? 'Required' : null,
                 onSaved: (v) => host = v!,
               ),
               TextFormField(
                 initialValue: port.toString(),
-                decoration: const InputDecoration(labelText: 'Port'),
+                decoration: InputDecoration(labelText: 'Port'),
                 keyboardType: TextInputType.number,
                 validator: (v) => v!.isEmpty ? 'Required' : null,
                 onSaved: (v) => port = int.parse(v!),
               ),
               TextFormField(
                 initialValue: username,
-                decoration: const InputDecoration(labelText: 'Username'),
+                decoration: InputDecoration(labelText: 'Username'),
                 validator: (v) => v!.isEmpty ? 'Required' : null,
                 onSaved: (v) => username = v!,
               ),
               TextFormField(
                 initialValue: password,
-                decoration: const InputDecoration(labelText: 'Password'),
+                decoration: InputDecoration(labelText: 'Password'),
                 obscureText: true,
                 onSaved: (v) => password = v,
               ),
-              const SizedBox(height: 20),
-              ElevatedButton(onPressed: _save, child: const Text('Save')),
+              SizedBox(height: 20),
+              ElevatedButton(onPressed: _save, child: Text('Save')),
             ],
           ),
         ),

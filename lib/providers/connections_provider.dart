@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import '../models/connection.dart';
 
 class ConnectionsProvider extends ChangeNotifier {
@@ -6,15 +6,15 @@ class ConnectionsProvider extends ChangeNotifier {
 
   List<Connection> get connections => List.unmodifiable(_connections);
 
-  void addConnection(Connection connection) {
-    _connections.add(connection);
+  void addConnection(Connection conn) {
+    _connections.add(conn);
     notifyListeners();
   }
 
-  void updateConnection(Connection connection) {
-    final index = _connections.indexWhere((c) => c.id == connection.id);
+  void updateConnection(Connection conn) {
+    final index = _connections.indexWhere((c) => c.id == conn.id);
     if (index != -1) {
-      _connections[index] = connection;
+      _connections[index] = conn;
       notifyListeners();
     }
   }

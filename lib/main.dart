@@ -3,9 +3,6 @@ import 'package:provider/provider.dart';
 import 'models/connection.dart';
 import 'providers/connections_provider.dart';
 import 'screens/connection_list_screen.dart';
-import 'screens/ssh_terminal_screen.dart';
-import 'services/ssh_service.dart';
-import 'package:uuid/uuid.dart';
 
 void main() {
   runApp(

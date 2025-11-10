@@ -3,16 +3,13 @@ import '../models/connection.dart';
 
 class ConnectionTile extends StatelessWidget {
   final Connection connection;
-  final VoidCallback? onTap;
-  final VoidCallback? onEdit;
-  final VoidCallback? onDelete;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
 
-  const ConnectionTile({
+  ConnectionTile({
     required this.connection,
-    this.onTap,
-    this.onEdit,
-    this.onDelete,
-    super.key,
+    required this.onTap,
+    required this.onDelete,
   });
 
   @override
@@ -20,14 +17,8 @@ class ConnectionTile extends StatelessWidget {
     return ListTile(
       title: Text(connection.alias),
       subtitle: Text('${connection.username}@${connection.host}:${connection.port}'),
+      trailing: IconButton(icon: Icon(Icons.delete), onPressed: onDelete),
       onTap: onTap,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(icon: Icon(Icons.edit), onPressed: onEdit),
-          IconButton(icon: Icon(Icons.delete), onPressed: onDelete),
-        ],
-      ),
     );
   }
 }

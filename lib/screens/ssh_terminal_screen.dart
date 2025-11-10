@@ -1,9 +1,14 @@
+import 'dart:typed_data';
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:xterm/xterm.dart';
 import '../models/connection.dart';
-import '../services/ssh_service.dart';
+import 'package:dartssh2/dartssh2.dart';
 
 class SSHTerminalScreen extends StatefulWidget {
   final Connection connection;
+
   SSHTerminalScreen({required this.connection});
 
   @override
@@ -11,58 +16,58 @@ class SSHTerminalScreen extends StatefulWidget {
 }
 
 class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
-  late SSHService sshService;
-  final TextEditingController _inputController = TextEditingController();
-  final List<String> _output = [];
+  late Terminal terminal;
+  SSHClient? client;
+  SSHSession? session;
 
   @override
   void initState() {
     super.initState();
-    sshService = SSHService(widget.connection);
-    sshService.connect().then((_) {
-      setState(() {
-        _output.add('Connected to ${widget.connection.alias}');
-      });
-    });
+    terminal = Terminal();
+    _connect();
   }
 
-  void _sendCommand() async {
-    final cmd = _inputController.text;
-    _inputController.clear();
-    final result = await sshService.execute(cmd);
-    setState(() {
-      _output.add('\$ $cmd');
-      _output.add(result);
-    });
+  Future<void> _connect() async {
+    try {
+      final socket = await SSHSocket.connect(widget.connection.host, widget.connection.port);
+      client = SSHClient(
+        socket,
+        username: widget.connection.username,
+        onPasswordRequest: () => widget.connection.password ?? '',
+      );
+
+      session = await client!.shell();
+
+      // Output from SSH → Terminal
+      session!.stdout.listen((data) {
+        terminal.write(utf8.decode(data));
+      });
+
+      session!.stderr.listen((data) {
+        terminal.write(utf8.decode(data));
+      });
+
+      // Terminal input → SSH
+      terminal.onOutput = (String input) {
+        session!.write(Uint8List.fromList(utf8.encode(input)));
+      };
+    } catch (e) {
+      terminal.write('Connection failed: $e\n');
+    }
+  }
+
+  @override
+  void dispose() {
+    session?.close();
+    client?.close();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.connection.alias)),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              itemCount: _output.length,
-              itemBuilder: (context, index) {
-                return Text(_output[index]);
-              },
-            ),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(controller: _inputController),
-              ),
-              IconButton(
-                icon: Icon(Icons.send),
-                onPressed: _sendCommand,
-              ),
-            ],
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text('${widget.connection.alias} Terminal')),
+      body: TerminalView(terminal),
     );
   }
 }

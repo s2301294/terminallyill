@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/connections_provider.dart';
-import '../screens/connection_screen.dart';
-import '../screens/ssh_terminal_screen.dart';
+import 'package:terminallyill/providers/connections_provider.dart';
+import 'connection_screen.dart';
+import 'ssh_terminal_screen.dart';
 import '../widgets/connection_tile.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -11,45 +11,43 @@ class HomeScreen extends StatelessWidget {
     final connections = context.watch<ConnectionsProvider>().connections;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Termius Clone'),
-      ),
-      body: ListView.builder(
-        itemCount: connections.length,
-        itemBuilder: (context, index) {
-          final conn = connections[index];
-          return ConnectionTile(
-            connection: conn,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => SSHTerminalScreen(connection: conn),
-                ),
-              );
-            },
-            onEdit: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ConnectionScreen(connection: conn),
-                ),
-              );
-            },
-            onDelete: () {
-              context.read<ConnectionsProvider>().removeConnection(conn.id);
-            },
-          );
-        },
-      ),
+      appBar: AppBar(title: Text('Terminus Clone')),
+      body: connections.isEmpty
+          ? Center(child: Text('No connections yet. Tap + to add one.'))
+          : ListView.builder(
+              itemCount: connections.length,
+              itemBuilder: (context, index) {
+                final conn = connections[index];
+                return ConnectionTile(
+                  connection: conn,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => SshTerminalScreen(connection: conn),
+                      ),
+                    );
+                  },
+                  onEdit: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => AddEditConnectionScreen(connection: conn),
+                      ),
+                    );
+                  },
+                  onDelete: () {
+                    context.read<ConnectionsProvider>().removeConnection(conn.id);
+                  },
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton(
         child: Icon(Icons.add),
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => ConnectionScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => AddEditConnectionScreen()),
           );
         },
       ),
