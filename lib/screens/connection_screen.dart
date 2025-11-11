@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart'; // You seem to be using uuid
+
 import '../models/connection.dart';
 import '../providers/connections_provider.dart';
-import 'package:uuid/uuid.dart';
 
 class ConnectionScreen extends StatefulWidget {
+  // If a connection is passed, we are in 'edit' mode.
+  // If it's null, we are in 'add' mode.
   final Connection? connection;
 
   ConnectionScreen({this.connection});
@@ -15,87 +18,119 @@ class ConnectionScreen extends StatefulWidget {
 
 class _ConnectionScreenState extends State<ConnectionScreen> {
   final _formKey = GlobalKey<FormState>();
-  late String alias;
-  late String host;
-  late int port;
-  late String username;
-  String? password;
+  late TextEditingController _aliasController;
+  late TextEditingController _hostController;
+  late TextEditingController _portController;
+  late TextEditingController _usernameController;
+  late TextEditingController _passwordController;
+
+  // A simple getter to check if we are editing
+  bool get _isEditing => widget.connection != null;
 
   @override
   void initState() {
     super.initState();
-    alias = widget.connection?.alias ?? '';
-    host = widget.connection?.host ?? '';
-    port = widget.connection?.port ?? 22;
-    username = widget.connection?.username ?? '';
-    password = widget.connection?.password;
+    // Pre-fill controllers with existing data if we are editing
+    _aliasController = TextEditingController(text: widget.connection?.alias ?? '');
+    _hostController = TextEditingController(text: widget.connection?.host ?? '');
+    _portController = TextEditingController(text: widget.connection?.port.toString() ?? '22');
+    _usernameController = TextEditingController(text: widget.connection?.username ?? '');
+    _passwordController = TextEditingController(text: widget.connection?.password ?? '');
   }
 
-  void _save() {
-    if (_formKey.currentState!.validate()) {
-      _formKey.currentState!.save();
-      final provider = context.read<ConnectionsProvider>();
-      final conn = Connection(
-        id: widget.connection?.id ?? Uuid().v4(),
-        alias: alias,
-        host: host,
-        port: port,
-        username: username,
-        password: password,
-      );
+  @override
+  void dispose() {
+    _aliasController.dispose();
+    _hostController.dispose();
+    _portController.dispose();
+    _usernameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
-      if (widget.connection == null) {
-        provider.addConnection(conn);
-      } else {
-        provider.updateConnection(conn);
-      }
-      Navigator.pop(context);
+  void _saveForm() {
+    final isValid = _formKey.currentState?.validate();
+    if (isValid == false) {
+      return;
     }
+
+    final provider = Provider.of<ConnectionsProvider>(context, listen: false);
+
+    if (_isEditing) {
+      final updatedConnection = Connection(
+        id: widget.connection!.id, 
+        alias: _aliasController.text,
+        host: _hostController.text,
+        port: int.parse(_portController.text),
+        username: _usernameController.text,
+        password: _passwordController.text,
+      );
+      provider.updateConnection(updatedConnection);
+    } else {
+      final newConnection = Connection(
+        id: Uuid().v4(),
+        alias: _aliasController.text,
+        host: _hostController.text,
+        port: int.parse(_portController.text),
+        username: _usernameController.text,
+        password: _passwordController.text,
+      );
+      provider.addConnection(newConnection);
+    }
+
+    // Go back to the list screen
+    Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.connection == null ? 'Add Connection' : 'Edit Connection')),
+      appBar: AppBar(
+        // Change title based on mode
+        title: Text(_isEditing ? 'Edit Connection' : 'Add Connection'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.save),
+            onPressed: _saveForm,
+          ),
+        ],
+      ),
       body: Padding(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Form(
           key: _formKey,
           child: ListView(
             children: [
               TextFormField(
-                initialValue: alias,
-                decoration: InputDecoration(labelText: 'Alias'),
-                validator: (v) => v!.isEmpty ? 'Required' : null,
-                onSaved: (v) => alias = v!,
+                controller: _aliasController,
+                decoration: InputDecoration(labelText: 'Alias / Nickname'),
+                validator: (value) => value!.isEmpty ? 'Please enter an alias' : null,
               ),
               TextFormField(
-                initialValue: host,
-                decoration: InputDecoration(labelText: 'Host'),
-                validator: (v) => v!.isEmpty ? 'Required' : null,
-                onSaved: (v) => host = v!,
+                controller: _hostController,
+                decoration: InputDecoration(labelText: 'Host or IP Address'),
+                validator: (value) => value!.isEmpty ? 'Please enter a host' : null,
               ),
               TextFormField(
-                initialValue: port.toString(),
+                controller: _portController,
                 decoration: InputDecoration(labelText: 'Port'),
                 keyboardType: TextInputType.number,
-                validator: (v) => v!.isEmpty ? 'Required' : null,
-                onSaved: (v) => port = int.parse(v!),
+                validator: (value) {
+                  if (value!.isEmpty) return 'Please enter a port';
+                  if (int.tryParse(value) == null) return 'Please enter a valid number';
+                  return null;
+                },
               ),
               TextFormField(
-                initialValue: username,
+                controller: _usernameController,
                 decoration: InputDecoration(labelText: 'Username'),
-                validator: (v) => v!.isEmpty ? 'Required' : null,
-                onSaved: (v) => username = v!,
+                validator: (value) => value!.isEmpty ? 'Please enter a username' : null,
               ),
               TextFormField(
-                initialValue: password,
-                decoration: InputDecoration(labelText: 'Password'),
+                controller: _passwordController,
+                decoration: InputDecoration(labelText: 'Password (optional)'),
                 obscureText: true,
-                onSaved: (v) => password = v,
               ),
-              SizedBox(height: 20),
-              ElevatedButton(onPressed: _save, child: Text('Save')),
             ],
           ),
         ),

@@ -52,6 +52,7 @@ pkgs.mkShell {
 
   shellHook = ''
     unset SOURCE_DATE_EPOCH
+    export EDITOR="/usr/bin/nvim"
     export PATH=$PATH:$ANDROID_HOME/cmdline-tools/19.0/bin:$ANDROID_HOME/platform-tools:$ANDROID_NDK_HOME
     export PKG_CONFIG_PATH=$PKG_CONFIG_PATH:${pkgs.glib.dev}/lib/pkgconfig:${pkgs.sysprof.dev}/lib/pkgconfig
     export FLUTTER_SUPPRESS_ANALYTICS=true
