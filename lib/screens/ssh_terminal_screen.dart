@@ -63,6 +63,16 @@ class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
     }
   }
 
+  Future<void> _disconnect() async {
+    session?.close();
+    client?.close();
+
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+
   @override
   void dispose() {
     session?.close();
@@ -70,10 +80,36 @@ class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
     super.dispose();
   }
 
-  @override
+   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.connection.alias} Terminal')),
+      appBar: AppBar(
+        title: Text('${widget.connection.alias} Terminal'),
+        actions: [
+          PopupMenuButton<String>(
+            icon: Icon(Icons.more_vert),
+            onSelected: (value) {
+              if (value == 'disconnect') {
+                _disconnect();
+              }
+            },
+            itemBuilder: (BuildContext context) {
+              return [
+                PopupMenuItem<String>(
+                  value: 'disconnect',
+                  child: Row(
+                    children: [
+                      Icon(Icons.logout, color: Colors.red),
+                      SizedBox(width: 8),
+                      Text('Disconnect'),
+                    ],
+                  ),
+                ),
+              ];
+            },
+          ),
+        ],
+      ),
       body: TerminalView(terminal),
     );
   }
