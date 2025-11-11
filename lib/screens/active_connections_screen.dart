@@ -4,16 +4,58 @@ import '../providers/connections_provider.dart';
 import '../widgets/connection_tile.dart';
 import 'connection_screen.dart';
 import 'ssh_terminal_screen.dart';
+import '../models/connection.dart';
 
 class ActiveConnectionsScreen extends StatelessWidget {
+  
+  void _showRenameDialog(
+    BuildContext context,
+    String sessionId,
+    String currentName,
+  ) {
+    final controller = TextEditingController(text: currentName);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Rename Session'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(hintText: 'Enter new session name'),
+        ),
+        actions: [
+          TextButton(
+            child: Text('Cancel'),
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+          TextButton(
+            child: Text('Save'),
+            onPressed: () {
+              final provider = Provider.of<ConnectionsProvider>(
+                context,
+                listen: false,
+              );
+              provider.renameActiveSession(sessionId, controller.text);
+              Navigator.of(ctx).pop();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final connectionsProvider = context.watch<ConnectionsProvider>();
-    final activeConnections = connectionsProvider.activeConnectionsList;
+    
+    final activeSessions = connectionsProvider.activeConnectionsList;
+    
+    final allConnections = connectionsProvider.connections;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Active Sessions')),
-      body: activeConnections.isEmpty
+      appBar: AppBar(title: Text('Active Sessions (${activeSessions.length})')),
+      body: activeSessions.isEmpty
           ? Center(
               child: Text(
                 'No active connections.',
@@ -22,49 +64,54 @@ class ActiveConnectionsScreen extends StatelessWidget {
               ),
             )
           : ListView.builder(
-              itemCount: activeConnections.length,
+              itemCount: activeSessions.length,
               itemBuilder: (context, index) {
-                final conn = activeConnections[index];
+                final session = activeSessions[index];
+                
+                final parentConnection = allConnections.firstWhere(
+                  (c) => c.id == session.parentConnectionId,
+                  
+                  
+                  orElse: () => Connection(
+                    id: session.parentConnectionId,
+                    alias: 'Unknown Host',
+                    host: '',
+                    port: 22,
+                    username: '',
+                  ),
+                );
+
                 return ConnectionTile(
-                  connection: conn,
-                  isConnected: true, // Always true on this screen
+                  activeSession: session,
+                  
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => SSHTerminalScreen(connection: conn),
+                      builder: (_) => SSHTerminalScreen(
+                        connection: parentConnection,
+                        sessionId: session.sessionId,
+                      ),
                     ),
                   ),
+                  
                   onEdit: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ConnectionScreen(connection: conn),
+                      builder: (_) =>
+                          ConnectionScreen(connection: parentConnection),
                     ),
                   ),
+                  
                   onDelete: () {
-                    showDialog(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: Text('Are you sure?'),
-                        content: Text(
-                          'Do you want to delete the connection "${conn.alias}"?',
-                        ),
-                        actions: <Widget>[
-                          TextButton(
-                            child: Text('No'),
-                            onPressed: () => Navigator.of(ctx).pop(),
-                          ),
-                          TextButton(
-                            child: Text('Yes'),
-                            onPressed: () {
-                              Provider.of<ConnectionsProvider>(
-                                context,
-                                listen: false,
-                              ).removeConnection(conn.id);
-                              Navigator.of(ctx).pop();
-                            },
-                          ),
-                        ],
-                      ),
+                    connectionsProvider.disconnect(session.sessionId);
+                  },
+
+                  
+                  onLongPress: () {
+                    _showRenameDialog(
+                      context,
+                      session.sessionId,
+                      session.customName ?? '', 
                     );
                   },
                 );

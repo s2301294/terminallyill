@@ -1,32 +1,44 @@
 import 'package:dartssh2/dartssh2.dart';
 import 'package:xterm/xterm.dart';
 
-// This class holds the state for a connection that is currently live.
-// The client and session can be null during the initial connection phase.
+
 class ActiveConnection {
+  final String sessionId;
+  final String parentConnectionId;
+  final DateTime startTime;
+  final Terminal terminal;
   final SSHClient? client;
   final SSHSession? session;
-  final Terminal terminal;
+  final String? customName; 
 
-  ActiveConnection({this.client, this.session, required this.terminal});
+  ActiveConnection({
+    required this.sessionId,
+    required this.parentConnectionId,
+    required this.startTime,
+    required this.terminal,
+    this.client,
+    this.session,
+    this.customName, 
+  });
 
-  // A method to properly dispose of all resources.
-  // Note: terminal does not have a dispose method.
   void dispose() {
     session?.close();
     client?.close();
   }
 
-  // A helper to create a copy with updated values.
   ActiveConnection copyWith({
     SSHClient? client,
     SSHSession? session,
-    Terminal? terminal,
+    String? customName, 
   }) {
     return ActiveConnection(
+      sessionId: this.sessionId,
+      parentConnectionId: this.parentConnectionId,
+      startTime: this.startTime,
+      terminal: this.terminal,
       client: client ?? this.client,
       session: session ?? this.session,
-      terminal: terminal ?? this.terminal,
+      customName: customName ?? this.customName, 
     );
   }
 }

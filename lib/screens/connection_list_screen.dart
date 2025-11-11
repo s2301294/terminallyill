@@ -17,76 +17,89 @@ class ConnectionListScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: Icon(Icons.add),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => ConnectionScreen()),
-              );
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => ConnectionScreen()),
+            ),
           ),
         ],
       ),
-      body: connections.isEmpty
-          ? Center(
-              child: Text(
-                'No connections yet.\nPress the + button to add one.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: Colors.grey),
-              ),
-            )
-          : ListView.builder(
-              itemCount: connections.length,
-              itemBuilder: (context, index) {
-                final conn = connections[index];
-                final bool isConnected = connectionsProvider.isConnected(
-                  conn.id,
-                );
+      body: ListView.builder(
+        itemCount: connections.length,
+        itemBuilder: (context, index) {
+          final conn = connections[index];
+          
+          final sessionCount = connectionsProvider
+              .getActiveSessionsFor(conn.id)
+              .length;
 
-                return ConnectionTile(
-                  connection: conn,
-                  isConnected: isConnected,
-                  onTap: () => Navigator.push(
+          return ConnectionTile(
+            connection: conn,
+            activeSessionCount: sessionCount,
+            onTap: () async {
+              
+              try {
+                final sessionId = await connectionsProvider.connect(conn);
+                if (context.mounted) {
+                  Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => SSHTerminalScreen(connection: conn),
-                    ),
-                  ),
-                  onEdit: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ConnectionScreen(connection: conn),
-                    ),
-                  ),
-                  onDelete: () {
-                    showDialog(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: Text('Are you sure?'),
-                        content: Text(
-                          'Do you want to delete the connection "${conn.alias}"?',
-                        ),
-                        actions: <Widget>[
-                          TextButton(
-                            child: Text('No'),
-                            onPressed: () => Navigator.of(ctx).pop(),
-                          ),
-                          TextButton(
-                            child: Text('Yes'),
-                            onPressed: () {
-                              Provider.of<ConnectionsProvider>(
-                                context,
-                                listen: false,
-                              ).removeConnection(conn.id);
-                              Navigator.of(ctx).pop();
-                            },
-                          ),
-                        ],
+                      builder: (_) => SSHTerminalScreen(
+                        connection: conn,
+                        sessionId: sessionId, 
                       ),
-                    );
-                  },
-                );
-              },
+                    ),
+                  );
+                }
+              } catch (e) {
+                
+                
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Failed to connect: $e'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              }
+            },
+            onEdit: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ConnectionScreen(connection: conn),
+              ),
             ),
+            onDelete: () {
+              showDialog(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: Text('Are you sure?'),
+                  content: Text(
+                    'Do you want to delete the connection "${conn.alias}"? This will close all its active sessions.',
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      child: Text('No'),
+                      onPressed: () => Navigator.of(ctx).pop(),
+                    ),
+                    TextButton(
+                      child: Text('Yes'),
+                      onPressed: () {
+                        Provider.of<ConnectionsProvider>(
+                          context,
+                          listen: false,
+                        ).removeConnection(conn.id);
+                        Navigator.of(ctx).pop();
+                      },
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
