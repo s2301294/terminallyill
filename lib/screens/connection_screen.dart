@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:uuid/uuid.dart'; // You seem to be using uuid
+import 'package:uuid/uuid.dart';
 
 import '../models/connection.dart';
 import '../providers/connections_provider.dart';
 
 class ConnectionScreen extends StatefulWidget {
-  // If a connection is passed, we are in 'edit' mode.
-  // If it's null, we are in 'add' mode.
   final Connection? connection;
 
   ConnectionScreen({this.connection});
@@ -23,6 +21,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
   late TextEditingController _portController;
   late TextEditingController _usernameController;
   late TextEditingController _passwordController;
+  late TextEditingController _privateKeyController;
 
   // A simple getter to check if we are editing
   bool get _isEditing => widget.connection != null;
@@ -36,6 +35,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     _portController = TextEditingController(text: widget.connection?.port.toString() ?? '22');
     _usernameController = TextEditingController(text: widget.connection?.username ?? '');
     _passwordController = TextEditingController(text: widget.connection?.password ?? '');
+    _privateKeyController = TextEditingController(text: widget.connection?.privateKey ?? '');
   }
 
   @override
@@ -45,6 +45,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     _portController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
+    _privateKeyController.dispose();
     super.dispose();
   }
 
@@ -64,6 +65,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         port: int.parse(_portController.text),
         username: _usernameController.text,
         password: _passwordController.text,
+        privateKey: _privateKeyController.text,
       );
       provider.updateConnection(updatedConnection);
     } else {
@@ -74,6 +76,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         port: int.parse(_portController.text),
         username: _usernameController.text,
         password: _passwordController.text,
+        privateKey: _privateKeyController.text,
       );
       provider.addConnection(newConnection);
     }
@@ -128,8 +131,18 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
               ),
               TextFormField(
                 controller: _passwordController,
-                decoration: InputDecoration(labelText: 'Password (optional)'),
+                decoration: InputDecoration(labelText: 'Password / Key Passphrase (optional)'),
                 obscureText: true,
+              ),
+              TextFormField(
+                controller: _privateKeyController,
+                decoration: InputDecoration(
+                  labelText: 'SSH Private Key (optional)',
+                  hintText: '-----BEGIN RSA PRIVATE KEY-----',
+                ),
+                maxLines: 8,
+                minLines: 3,
+                keyboardType: TextInputType.multiline,
               ),
             ],
           ),

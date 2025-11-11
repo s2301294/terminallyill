@@ -30,9 +30,15 @@ class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
   Future<void> _connect() async {
     try {
       final socket = await SSHSocket.connect(widget.connection.host, widget.connection.port);
+      final bool usePrivateKey = widget.connection.privateKey != null &&
+                                 widget.connection.privateKey!.isNotEmpty;
       client = SSHClient(
         socket,
         username: widget.connection.username,
+        identities: usePrivateKey
+            ? SSHKeyPair.fromPem(widget.connection.privateKey!)
+            : [],
+
         onPasswordRequest: () => widget.connection.password ?? '',
       );
 
@@ -53,6 +59,7 @@ class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
       };
     } catch (e) {
       terminal.write('Connection failed: $e\n');
+      print('SSH Connection Error: $e');
     }
   }
 

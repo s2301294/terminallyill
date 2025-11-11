@@ -5,6 +5,7 @@ class Connection {
   int port;
   String username;
   String? password;
+  String? privateKey; // <-- ADD THIS FIELD
 
   Connection({
     required this.id,
@@ -13,10 +14,9 @@ class Connection {
     required this.port,
     required this.username,
     this.password,
+    this.privateKey, // <-- ADD THIS TO CONSTRUCTOR
   });
 
-  // Convert a Connection into a Map. The keys must correspond to the names of the
-  // columns in the database.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -25,10 +25,10 @@ class Connection {
       'port': port,
       'username': username,
       'password': password,
+      'privateKey': privateKey, // <-- ADD THIS TO MAP
     };
   }
 
-  // Create a Connection from a Map
   factory Connection.fromMap(Map<String, dynamic> map) {
     return Connection(
       id: map['id'],
@@ -37,6 +37,7 @@ class Connection {
       port: map['port'],
       username: map['username'],
       password: map['password'],
+      privateKey: map['privateKey'], // <-- ADD THIS FROM MAP
     );
   }
 }

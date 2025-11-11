@@ -4,7 +4,7 @@ import '../models/connection.dart';
 
 class DatabaseHelper {
   static const _databaseName = "Connections.db";
-  static const _databaseVersion = 1;
+  static const _databaseVersion = 2;
   static const table = 'connections';
 
   // Make this a singleton class
@@ -35,6 +35,7 @@ class DatabaseHelper {
             port INTEGER NOT NULL,
             username TEXT NOT NULL,
             password TEXT
+            privateKey TEXT 
           )
           ''');
   }
