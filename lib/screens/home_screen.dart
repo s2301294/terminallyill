@@ -1,55 +1,45 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:terminallyill/providers/connections_provider.dart';
-import 'connection_screen.dart';
-import 'ssh_terminal_screen.dart';
-import '../widgets/connection_tile.dart';
+import 'connection_list_screen.dart';
+import 'active_connections_screen.dart'; // We will create this next
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
+  @override
+  _HomeScreenState createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
+
+  // These are the two screens our tabs will switch between.
+  static final List<Widget> _widgetOptions = <Widget>[
+    ConnectionListScreen(),
+    ActiveConnectionsScreen(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final connections = context.watch<ConnectionsProvider>().connections;
-
     return Scaffold(
-      appBar: AppBar(title: Text('Terminus Clone')),
-      body: connections.isEmpty
-          ? Center(child: Text('No connections yet. Tap + to add one.'))
-          : ListView.builder(
-              itemCount: connections.length,
-              itemBuilder: (context, index) {
-                final conn = connections[index];
-                return ConnectionTile(
-                  connection: conn,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => SshTerminalScreen(connection: conn),
-                      ),
-                    );
-                  },
-                  onEdit: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => AddEditConnectionScreen(connection: conn),
-                      ),
-                    );
-                  },
-                  onDelete: () {
-                    context.read<ConnectionsProvider>().removeConnection(conn.id);
-                  },
-                );
-              },
-            ),
-      floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.add),
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => AddEditConnectionScreen()),
-          );
-        },
+      body: Center(child: _widgetOptions.elementAt(_selectedIndex)),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.list),
+            label: 'All Connections',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.power),
+            label: 'Active Sessions',
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Theme.of(context).colorScheme.primary,
+        onTap: _onItemTapped,
       ),
     );
   }

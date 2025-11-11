@@ -13,7 +13,7 @@ class ConnectionListScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Connections'),
+        title: Text('All Connections'),
         actions: [
           IconButton(
             icon: Icon(Icons.add),
@@ -73,7 +73,6 @@ class ConnectionListScreen extends StatelessWidget {
                           TextButton(
                             child: Text('Yes'),
                             onPressed: () {
-                              // Use the provider's removeConnection method. It will handle disconnecting.
                               Provider.of<ConnectionsProvider>(
                                 context,
                                 listen: false,

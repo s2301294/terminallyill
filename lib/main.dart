@@ -1,25 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'models/connection.dart';
 import 'providers/connections_provider.dart';
-import 'screens/connection_list_screen.dart';
+import 'screens/home_screen.dart'; // This must point to the new tab manager screen
 
 void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => ConnectionsProvider(),
-      child: TerminallyIllApp(),
-    ),
-  );
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(MyApp());
 }
 
-class TerminallyIllApp extends StatelessWidget {
+class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Terminus Clone',
-      theme: ThemeData(primarySwatch: Colors.teal),
-      home: ConnectionListScreen(),
+    return ChangeNotifierProvider(
+      create: (context) => ConnectionsProvider(),
+      child: MaterialApp(
+        title: 'TerminallyIll',
+        theme: ThemeData(
+          primarySwatch: Colors.blue,
+          visualDensity: VisualDensity.adaptivePlatformDensity,
+          colorScheme: ColorScheme.fromSwatch(
+            primarySwatch: Colors.indigo,
+            brightness: Brightness.dark,
+          ).copyWith(secondary: Colors.cyanAccent),
+        ),
+        home: HomeScreen(), // The app now starts with your tabbed screen
+      ),
     );
   }
 }

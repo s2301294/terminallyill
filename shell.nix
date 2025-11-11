@@ -17,7 +17,7 @@ let
   };
 
   phoneIp = "192.168.1.142";
-  phonePort = "36661";
+  phonePort = "38047";
 in
 
 pkgs.mkShell {
