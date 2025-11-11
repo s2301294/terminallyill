@@ -1,10 +1,9 @@
-import 'dart:typed_data';
-import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:xterm/xterm.dart';
+import 'package:provider/provider.dart';
+
 import '../models/connection.dart';
-import 'package:dartssh2/dartssh2.dart';
+import '../providers/connections_provider.dart';
 
 class SSHTerminalScreen extends StatefulWidget {
   final Connection connection;
@@ -16,72 +15,39 @@ class SSHTerminalScreen extends StatefulWidget {
 }
 
 class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
-  late Terminal terminal;
-  SSHClient? client;
-  SSHSession? session;
-
   @override
   void initState() {
     super.initState();
-    terminal = Terminal();
-    _connect();
+    // This ensures the connect method is called after the build phase.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<ConnectionsProvider>(context, listen: false);
+      // Ask the provider to connect. It will handle the case where
+      // the connection is already active.
+      provider.connect(widget.connection);
+    });
   }
 
-  Future<void> _connect() async {
-    try {
-      final socket = await SSHSocket.connect(widget.connection.host, widget.connection.port);
-      final bool usePrivateKey = widget.connection.privateKey != null &&
-                                 widget.connection.privateKey!.isNotEmpty;
-      client = SSHClient(
-        socket,
-        username: widget.connection.username,
-        identities: usePrivateKey
-            ? SSHKeyPair.fromPem(widget.connection.privateKey!)
-            : [],
-
-        onPasswordRequest: () => widget.connection.password ?? '',
-      );
-
-      session = await client!.shell();
-
-      // Output from SSH → Terminal
-      session!.stdout.listen((data) {
-        terminal.write(utf8.decode(data));
-      });
-
-      session!.stderr.listen((data) {
-        terminal.write(utf8.decode(data));
-      });
-
-      // Terminal input → SSH
-      terminal.onOutput = (String input) {
-        session!.write(Uint8List.fromList(utf8.encode(input)));
-      };
-    } catch (e) {
-      terminal.write('Connection failed: $e\n');
-      print('SSH Connection Error: $e');
-    }
+  void _disconnect() {
+    Provider.of<ConnectionsProvider>(
+      context,
+      listen: false,
+    ).disconnect(widget.connection.id);
+    Navigator.of(context).pop();
   }
 
-  Future<void> _disconnect() async {
-    session?.close();
-    client?.close();
-
-    if (mounted) {
-      Navigator.of(context).pop();
-    }
-  }
-
-
+  // The dispose method is empty because we no longer manage the connection's
+  // lifecycle here. It persists in the provider.
   @override
   void dispose() {
-    session?.close();
-    client?.close();
     super.dispose();
   }
 
-   @override
+  @override
   Widget build(BuildContext context) {
+    // Use 'watch' to listen for changes (like the terminal becoming available).
+    final provider = context.watch<ConnectionsProvider>();
+    final terminal = provider.getActiveTerminal(widget.connection.id);
+
     return Scaffold(
       appBar: AppBar(
         title: Text('${widget.connection.alias} Terminal'),
@@ -110,7 +76,10 @@ class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
           ),
         ],
       ),
-      body: TerminalView(terminal),
+      body: terminal == null
+          // If terminal is not ready, it means we are connecting.
+          ? Center(child: CircularProgressIndicator())
+          : TerminalView(terminal),
     );
   }
 }
