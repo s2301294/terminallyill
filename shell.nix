@@ -49,10 +49,20 @@ pkgs.mkShell {
   ANDROID_SDK_ROOT = "${androidPkgs.androidsdk}/libexec/android-sdk";
   ANDROID_NDK_HOME = "${androidPkgs.ndk-bundle}/libexec/android-sdk/ndk/27.0.12077973";
   JAVA_HOME = pkgs.openjdk17;
+  EDITOR = "/usr/bin/nvim";
 
   shellHook = ''
     unset SOURCE_DATE_EPOCH
-    export EDITOR="/usr/bin/nvim"
+    
+    BLE_DIR_NAME="ble-nightly"
+    if [ ! -d "$BLE_DIR_NAME" ]; then
+      ${pkgs.curl}/bin/curl -L https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | ${pkgs.gnutar}/bin/tar xJf -
+    fi
+    BASH_ARGS=("$@") 
+    set -- 
+    source "$BLE_DIR_NAME/ble.sh"
+    set -- "''${BASH_ARGS[@]}"
+
     export PATH=$PATH:$ANDROID_HOME/cmdline-tools/19.0/bin:$ANDROID_HOME/platform-tools:$ANDROID_NDK_HOME
     export PKG_CONFIG_PATH=$PKG_CONFIG_PATH:${pkgs.glib.dev}/lib/pkgconfig:${pkgs.sysprof.dev}/lib/pkgconfig
     export FLUTTER_SUPPRESS_ANALYTICS=true

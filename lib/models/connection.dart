@@ -5,7 +5,8 @@ class Connection {
   int port;
   String username;
   String? password;
-  String? privateKey; // <-- ADD THIS FIELD
+  String? privateKey;
+  int fontSize; // <-- NEW FIELD
 
   Connection({
     required this.id,
@@ -14,7 +15,8 @@ class Connection {
     required this.port,
     required this.username,
     this.password,
-    this.privateKey, // <-- ADD THIS TO CONSTRUCTOR
+    this.privateKey,
+    this.fontSize = 14, // <-- Default to 14
   });
 
   Map<String, dynamic> toMap() {
@@ -25,7 +27,8 @@ class Connection {
       'port': port,
       'username': username,
       'password': password,
-      'privateKey': privateKey, // <-- ADD THIS TO MAP
+      'privateKey': privateKey,
+      'fontSize': fontSize, // <-- Add to Map
     };
   }
 
@@ -37,7 +40,8 @@ class Connection {
       port: map['port'],
       username: map['username'],
       password: map['password'],
-      privateKey: map['privateKey'], // <-- ADD THIS FROM MAP
+      privateKey: map['privateKey'],
+      fontSize: map['fontSize'] ?? 14, // <-- Read from Map (default 14 if null)
     );
   }
 }

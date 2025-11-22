@@ -4,10 +4,10 @@ import '../models/connection.dart';
 
 class DatabaseHelper {
   static const _databaseName = "Connections.db";
-  static const _databaseVersion = 2;
+  // BUMPED VERSION TO 3
+  static const _databaseVersion = 3;
   static const table = 'connections';
 
-  // Make this a singleton class
   DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
 
@@ -18,14 +18,28 @@ class DatabaseHelper {
     return _database!;
   }
 
-  // Opens the database (and creates it if it doesn't exist)
   _initDatabase() async {
     String path = join(await getDatabasesPath(), _databaseName);
-    return await openDatabase(path,
-        version: _databaseVersion, onCreate: _onCreate);
+    return await openDatabase(
+      path,
+      version: _databaseVersion,
+      onCreate: _onCreate,
+      // Handle upgrades intelligently
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          // Upgrade from v1 to v2 (Private Key)
+          await db.execute("ALTER TABLE $table ADD COLUMN privateKey TEXT");
+        }
+        if (oldVersion < 3) {
+          // Upgrade from v2 to v3 (Font Size)
+          await db.execute(
+            "ALTER TABLE $table ADD COLUMN fontSize INTEGER DEFAULT 14",
+          );
+        }
+      },
+    );
   }
 
-  // SQL code to create the database table
   Future _onCreate(Database db, int version) async {
     await db.execute('''
           CREATE TABLE $table (
@@ -34,23 +48,25 @@ class DatabaseHelper {
             host TEXT NOT NULL,
             port INTEGER NOT NULL,
             username TEXT NOT NULL,
-            password TEXT
-            privateKey TEXT 
+            password TEXT,
+            privateKey TEXT,
+            fontSize INTEGER DEFAULT 14
           )
           ''');
   }
 
-  // Helper methods
-
   Future<int> insert(Connection connection) async {
     Database db = await instance.database;
-    return await db.insert(table, connection.toMap());
+    return await db.insert(
+      table,
+      connection.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<List<Connection>> getAllConnections() async {
     Database db = await instance.database;
     final List<Map<String, dynamic>> maps = await db.query(table);
-
     return List.generate(maps.length, (i) {
       return Connection.fromMap(maps[i]);
     });
@@ -58,8 +74,12 @@ class DatabaseHelper {
 
   Future<int> update(Connection connection) async {
     Database db = await instance.database;
-    return await db.update(table, connection.toMap(),
-        where: 'id = ?', whereArgs: [connection.id]);
+    return await db.update(
+      table,
+      connection.toMap(),
+      where: 'id = ?',
+      whereArgs: [connection.id],
+    );
   }
 
   Future<int> delete(String id) async {

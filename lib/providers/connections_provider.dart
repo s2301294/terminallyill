@@ -26,19 +26,34 @@ class ConnectionsProvider extends ChangeNotifier {
     fetchAndSetConnections();
   }
 
-  
-  void renameActiveSession(String sessionId, String newName) {
-    final session = _activeConnections[sessionId];
-    if (session == null) return; 
+  // --- NEW: Update Font Size ONLY (Doesn't disconnect) ---
+  Future<void> updateConnectionFontSize(
+    String connectionId,
+    int newSize,
+  ) async {
+    final index = _connections.indexWhere((c) => c.id == connectionId);
+    if (index != -1) {
+      // 1. Update the local model
+      _connections[index].fontSize = newSize;
 
-    
-    final updatedSession = session.copyWith(customName: newName);
+      // 2. Update the database
+      await _dbHelper.update(_connections[index]);
 
-    
-    _activeConnections[sessionId] = updatedSession;
-    notifyListeners(); 
+      // 3. Notify listeners so the UI redraws with the new size
+      notifyListeners();
+    }
   }
 
+  // ... (Existing renameActiveSession method) ...
+  void renameActiveSession(String sessionId, String newName) {
+    final session = _activeConnections[sessionId];
+    if (session == null) return;
+    final updatedSession = session.copyWith(customName: newName);
+    _activeConnections[sessionId] = updatedSession;
+    notifyListeners();
+  }
+
+  // ... (Rest of your existing methods: getActiveSessionsFor, getActiveTerminal, etc.) ...
   List<ActiveConnection> getActiveSessionsFor(String parentConnectionId) {
     return _activeConnections.values
         .where((session) => session.parentConnectionId == parentConnectionId)
@@ -118,6 +133,7 @@ class ConnectionsProvider extends ChangeNotifier {
   }
 
   Future<void> updateConnection(Connection conn) async {
+    // Standard update still disconnects active sessions for safety
     final sessionsToClose = getActiveSessionsFor(conn.id);
     for (final session in sessionsToClose) {
       disconnect(session.sessionId);

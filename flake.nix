@@ -5,7 +5,13 @@
 
   outputs = { nixpkgs, ... }: 
     let
-      pkgs = import nixpkgs { system = "x86_64-linux"; };
+      pkgs = import nixpkgs { 
+        system = "x86_64-linux";
+        config = {
+          allowUnfree = true;
+          android_sdk.accept_license = true;
+          };
+        };
       androidPkgs = pkgs.androidenv.composeAndroidPackages {
         cmdLineToolsVersion = "19.0";
         platformToolsVersion = "36.0.0";
