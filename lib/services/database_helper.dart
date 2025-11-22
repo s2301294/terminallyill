@@ -4,8 +4,8 @@ import '../models/connection.dart';
 
 class DatabaseHelper {
   static const _databaseName = "Connections.db";
-  // BUMPED VERSION TO 3
-  static const _databaseVersion = 3;
+  // BUMPED VERSION TO 4
+  static const _databaseVersion = 4;
   static const table = 'connections';
 
   DatabaseHelper._privateConstructor();
@@ -24,16 +24,19 @@ class DatabaseHelper {
       path,
       version: _databaseVersion,
       onCreate: _onCreate,
-      // Handle upgrades intelligently
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
-          // Upgrade from v1 to v2 (Private Key)
           await db.execute("ALTER TABLE $table ADD COLUMN privateKey TEXT");
         }
         if (oldVersion < 3) {
-          // Upgrade from v2 to v3 (Font Size)
           await db.execute(
             "ALTER TABLE $table ADD COLUMN fontSize INTEGER DEFAULT 14",
+          );
+        }
+        if (oldVersion < 4) {
+          // Upgrade to v4: Add themeName
+          await db.execute(
+            "ALTER TABLE $table ADD COLUMN themeName TEXT DEFAULT 'Basic'",
           );
         }
       },
@@ -50,7 +53,8 @@ class DatabaseHelper {
             username TEXT NOT NULL,
             password TEXT,
             privateKey TEXT,
-            fontSize INTEGER DEFAULT 14
+            fontSize INTEGER DEFAULT 14,
+            themeName TEXT DEFAULT 'Basic'
           )
           ''');
   }

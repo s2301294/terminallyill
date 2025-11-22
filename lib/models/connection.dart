@@ -6,7 +6,8 @@ class Connection {
   String username;
   String? password;
   String? privateKey;
-  int fontSize; // <-- NEW FIELD
+  int fontSize;
+  String themeName; // <-- NEW FIELD
 
   Connection({
     required this.id,
@@ -16,7 +17,8 @@ class Connection {
     required this.username,
     this.password,
     this.privateKey,
-    this.fontSize = 14, // <-- Default to 14
+    this.fontSize = 14,
+    this.themeName = 'Basic', // <-- Default to Basic
   });
 
   Map<String, dynamic> toMap() {
@@ -28,7 +30,8 @@ class Connection {
       'username': username,
       'password': password,
       'privateKey': privateKey,
-      'fontSize': fontSize, // <-- Add to Map
+      'fontSize': fontSize,
+      'themeName': themeName, // <-- Map it
     };
   }
 
@@ -41,7 +44,8 @@ class Connection {
       username: map['username'],
       password: map['password'],
       privateKey: map['privateKey'],
-      fontSize: map['fontSize'] ?? 14, // <-- Read from Map (default 14 if null)
+      fontSize: map['fontSize'] ?? 14,
+      themeName: map['themeName'] ?? 'Basic', // <-- Read it
     );
   }
 }

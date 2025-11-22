@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/connection.dart';
 import '../providers/connections_provider.dart';
+import '../utils/theme_store.dart'; // Import the new ThemeStore
 
 class SSHTerminalScreen extends StatefulWidget {
   final Connection connection;
@@ -16,6 +17,27 @@ class SSHTerminalScreen extends StatefulWidget {
 }
 
 class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
+  final List<int> _fontSizes = [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    28,
+    32,
+    40,
+  ];
+
   void _disconnect() {
     Provider.of<ConnectionsProvider>(
       context,
@@ -24,29 +46,120 @@ class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
     Navigator.of(context).pop();
   }
 
-  // NEW: Helper to change font size
-  void _changeFontSize(int delta) {
+  void _setFontSize(int newSize) {
     final provider = Provider.of<ConnectionsProvider>(context, listen: false);
-    // Find the latest version of the connection to get current font size
     final currentConnection = provider.connections.firstWhere(
       (c) => c.id == widget.connection.id,
+      orElse: () => widget.connection,
     );
-
-    int newSize = currentConnection.fontSize + delta;
-    if (newSize < 8) newSize = 8; // Minimum limit
-    if (newSize > 32) newSize = 32; // Maximum limit
-
     provider.updateConnectionFontSize(currentConnection.id, newSize);
+  }
+
+  // NEW: Set Theme
+  void _setTheme(String themeName) {
+    final provider = Provider.of<ConnectionsProvider>(context, listen: false);
+    final currentConnection = provider.connections.firstWhere(
+      (c) => c.id == widget.connection.id,
+      orElse: () => widget.connection,
+    );
+    provider.updateConnectionTheme(currentConnection.id, themeName);
+  }
+
+  void _showFontSizeDialog(int currentSize) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return SimpleDialog(
+          title: Text('Select Font Size'),
+          children: [
+            Container(
+              width: double.maxFinite,
+              height: 400,
+              child: ListView(
+                shrinkWrap: true,
+                children: _fontSizes.map((size) {
+                  return SimpleDialogOption(
+                    onPressed: () {
+                      _setFontSize(size);
+                      Navigator.pop(context);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8.0,
+                        horizontal: 16.0,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('$size pt', style: TextStyle(fontSize: 16)),
+                          if (size == currentSize)
+                            Icon(
+                              Icons.check,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // NEW: Show Theme Dialog
+  void _showThemeDialog(String currentTheme) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return SimpleDialog(
+          title: Text('Select Color Scheme'),
+          children: [
+            Container(
+              width: double.maxFinite,
+              height: 500, // Taller for the long list
+              child: ListView(
+                shrinkWrap: true,
+                children: ThemeStore.themeNames.map((name) {
+                  return SimpleDialogOption(
+                    onPressed: () {
+                      _setTheme(name);
+                      Navigator.pop(context);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8.0,
+                        horizontal: 16.0,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(name, style: TextStyle(fontSize: 16)),
+                          if (name == currentTheme)
+                            Icon(
+                              Icons.check,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // Watch provider to rebuild when font size changes
     final provider = context.watch<ConnectionsProvider>();
     final terminal = provider.getActiveTerminal(widget.sessionId);
-
-    // Get the latest connection object (with updated font size) from provider
-    // We use firstWhere because 'widget.connection' might be stale
     final liveConnection = provider.connections.firstWhere(
       (c) => c.id == widget.connection.id,
       orElse: () => widget.connection,
@@ -61,33 +174,36 @@ class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
           PopupMenuButton<String>(
             onSelected: (value) {
               if (value == 'disconnect') _disconnect();
-              if (value == 'increase_font') _changeFontSize(2);
-              if (value == 'decrease_font') _changeFontSize(-2);
+              if (value == 'font_size')
+                _showFontSizeDialog(liveConnection.fontSize);
+              if (value == 'theme')
+                _showThemeDialog(liveConnection.themeName); // NEW
             },
             itemBuilder: (ctx) => [
-              // NEW: Font Size Options
+              // Font Size Item
               PopupMenuItem<String>(
-                value: 'increase_font',
+                value: 'font_size',
                 child: Row(
                   children: [
-                    Icon(Icons.text_increase, color: Colors.blue),
+                    Icon(Icons.format_size, color: Colors.blue),
                     SizedBox(width: 8),
-                    Text('Increase Font'),
+                    Text('Font Size: ${liveConnection.fontSize}'),
                   ],
                 ),
               ),
+              // NEW: Theme Item
               PopupMenuItem<String>(
-                value: 'decrease_font',
+                value: 'theme',
                 child: Row(
                   children: [
-                    Icon(Icons.text_decrease, color: Colors.blue),
+                    Icon(Icons.palette, color: Colors.purpleAccent),
                     SizedBox(width: 8),
-                    Text('Decrease Font'),
+                    Text('Theme: ${liveConnection.themeName}'),
                   ],
                 ),
               ),
               PopupMenuDivider(),
-              // Disconnect Option
+              // Disconnect
               PopupMenuItem<String>(
                 value: 'disconnect',
                 child: Row(
@@ -106,10 +222,11 @@ class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
           ? Center(child: Text('Session not found or has been closed.'))
           : TerminalView(
               terminal,
-              // Apply the font size from the live connection object
               textStyle: TerminalStyle(
                 fontSize: liveConnection.fontSize.toDouble(),
               ),
+              // APPLY THE THEME HERE
+              theme: ThemeStore.getTheme(liveConnection.themeName),
             ),
     );
   }
