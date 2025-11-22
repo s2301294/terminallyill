@@ -222,10 +222,12 @@ class _SSHTerminalScreenState extends State<SSHTerminalScreen> {
           ? Center(child: Text('Session not found or has been closed.'))
           : TerminalView(
               terminal,
+              // Update the textStyle to use the custom font family
               textStyle: TerminalStyle(
+                fontFamily:
+                    'JetBrainsMonoNerd', // Must match the family name in pubspec.yaml
                 fontSize: liveConnection.fontSize.toDouble(),
               ),
-              // APPLY THE THEME HERE
               theme: ThemeStore.getTheme(liveConnection.themeName),
             ),
     );
